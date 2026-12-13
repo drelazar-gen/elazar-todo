@@ -40,7 +40,7 @@ const SUMMARY = 'fld7W7fD2mlM9CO3I';
 // one-time sign-in or verification codes (they are secrets and never a
 // to-do), and Elazar's own outgoing messages ("You: ..."). The extension
 // treats a skipped message as saved, so it won't keep retrying it.
-const CODE_WORDS = /\b(verification|security|one[- ]?time|login|log[- ]in|sign[- ]?in|confirmation|access|authentication|auth|passcode|otp|2fa|mfa)\b[^\n]{0,40}\b(code|pin|passcode)\b|\b(code|passcode|pin)\b[^\n]{0,12}\b(is|:)\s*[A-Z]{0,2}-?\d{4,8}\b|\b[A-Z]{0,2}-?\d{4,8}\b[^\n]{0,6}\bis your\b|\b(do not|don't|never) share (this|the|your)? ?code\b/i;
+const CODE_WORDS = /\b(verification|security|secure|one[- ]?time|login|log[- ]in|sign[- ]?in|confirmation|access|authentication|auth|passcode|otp|2fa|mfa)\b[^\n]{0,40}\b(code|pin|passcode)\b|\b(code|passcode|pin)\b[^\n]{0,12}\b(is|:)\s*[A-Z]{0,2}-?\d{4,8}\b|\b[A-Z]{0,2}-?\d{4,8}\b[^\n]{0,6}\bis your\b|\b(do not|don't|never) share\b[^\n]{0,30}\bcode\b|\b[A-Za-z]{2,20} code:?\s*[A-Z]{0,2}-?\d{4,8}\b[^\n]{0,40}\b(share|expires?|valid)\b/i;
 const HAS_DIGITS = /\d{4,8}/;
 
 function previewOf(fields) {

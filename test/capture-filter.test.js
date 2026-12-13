@@ -23,3 +23,7 @@ const keep = [
 for (const t of skip) assert.ok(shouldSkipFinding(f(t)), `should skip: ${t}`);
 for (const t of keep) assert.strictEqual(shouldSkipFinding(f(t)), null, `should keep: ${t}`);
 console.log('capture filter: ALL PASSED');
+// Real shapes seen on 2026-12-13 (digits changed)
+for (const t of ['111111 is your Link verification code.', 'Fr: Merrick Bank\nSecure Code: 222222\nPlease enter the secure code process your request.', "Never share your Intuit code 333333 with anyone. We'll NEVER call or text you for it."]) assert.ok(shouldSkipFinding(f(t)), `should skip: ${t}`);
+for (const t of ['Chase acct 7317: Your $258.42 external transfer to AFFIRM.COM PAYME on Dec 10, 2026 at 3:25 AM ET was more than the $125.00 in your Alerts settings.', 'Hey doc let me know if your able to tea that invoice for us before the weekend.']) assert.strictEqual(shouldSkipFinding(f(t)), null, `should keep: ${t}`);
+console.log('real shapes: ALL PASSED');
