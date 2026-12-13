@@ -28,11 +28,30 @@ A save writes only the cells it changes in that item's row, plus `Modified`. Bec
 
 Each save reads the tab once and writes once: roughly 0.3 to 0.8 seconds, against about 0.2 to 0.4 seconds on Airtable. Ticking an item already updates the screen before the save finishes, so that feels the same. Notes and edits wait for the save, so they can feel a beat slower.
 
+With the Apps Script bridge, each request takes a stop through Google's script service, so count on roughly 1 to 2 seconds per save instead. Loading the list makes its reads at the same time, so it takes about as long as one request.
+
 ## Settings in Vercel (yours to enter)
 
 - `DATA_STORE` = `sheets`
+How the app reaches the sheet, one of these two:
+
+**A. Apps Script bridge (no Google keys; use this when your Google organization blocks service account keys, as Genesis's does)**
+- `GOOGLE_SCRIPT_URL` = the web app address from deploying `apps-script/Code.gs` inside the sheet
+- `GOOGLE_SCRIPT_SECRET` = the secret its `setup` function prints in the execution log
+
+Setting it up, inside the to-do sheet:
+1. Extensions > Apps Script. Delete what's there and paste in `apps-script/Code.gs`. Save.
+2. Click the + beside Services, pick Google Sheets API, and Add.
+3. Pick `setup` in the function menu and Run. Allow the access Google asks for (it's your own script). The log shows the secret.
+4. Deploy > New deployment > type Web app. Execute as: Me. Who has access: Anyone. Deploy and copy the web app URL.
+
+The bridge accepts only the app's five kinds of request (read tabs, add rows, write cells, list tabs, add a tab), only on that sheet, only with the secret. Run `newSecret` to replace the secret.
+
+**B. Service account**
 - `GOOGLE_SHEET_ID` = the long id in the sheet's address
 - `GOOGLE_SERVICE_ACCOUNT_JSON` = the whole key file of a Google Cloud service account with the Google Sheets API turned on. Share the sheet with that account's email as Editor.
+
+If `GOOGLE_SCRIPT_URL` is set, A is used.
 - `CAPTURE_KEY` = a long random value (at least 24 characters). Paste the same value into the extension's Options page.
 - `AIRTABLE_TOKEN` can stay for rollback.
 
@@ -44,7 +63,7 @@ Each save reads the tab once and writes once: roughly 0.3 to 0.8 seconds, agains
 
 ## Switching over
 
-1. Make the sheet and the service account, and enter the settings above.
+1. Make the sheet, set up the Apps Script bridge (or the service account), and enter the settings above.
 2. Copy the data in.
 3. Set `DATA_STORE=sheets` and redeploy.
 4. In Chrome, replace `background.js`, `manifest.json`, `options.html` and `options.js` in the extension's folder with the ones in `extension/`, reload the extension, and paste the capture key in its Options page.

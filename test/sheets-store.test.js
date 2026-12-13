@@ -25,7 +25,7 @@ function parseRange(r) {
 }
 const calls = { token: 0, read: 0, append: 0, update: 0 };
 const delay = () => new Promise((r) => setTimeout(r, Math.random() * 15));
-global.fetch = async (url, opts = {}) => {
+const restFetch = async (url, opts = {}) => {
   await delay();
   const ok = (b) => ({ ok: true, status: 200, json: async () => b });
   if (url === 'https://oauth2.googleapis.com/token') { calls.token++; return ok({ access_token: 'tok', expires_in: 3600 }); }
@@ -58,6 +58,63 @@ global.fetch = async (url, opts = {}) => {
   }
   throw new Error('unexpected request ' + url);
 };
+
+// ---- optional: run every request through the Apps Script bridge ----
+// BRIDGE=1 loads apps-script/Code.gs with stand-ins for Google's services that
+// pass each call to the fake sheet above, so the store, the bridge's request
+// checks and its replies are all exercised together.
+if (process.env.BRIDGE) {
+  const vm = require('vm');
+  const fs = require('fs');
+  delete process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
+  process.env.GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/FAKE/exec';
+  process.env.GOOGLE_SCRIPT_SECRET = 'a'.repeat(32) + 'secret';
+  const props = { APP_SECRET: process.env.GOOGLE_SCRIPT_SECRET };
+  const base = 'https://sheets.googleapis.com/v4/spreadsheets/SHEET123';
+  const auth = { headers: { Authorization: 'Bearer tok' } };
+  const call = async (path, opts) => {
+    const res = await restFetch(base + path, { ...auth, ...opts });
+    return res.json();
+  };
+  let pending = null; // the fake services are async; the real ones are not
+  const sync = (p) => { pending = p; return { __pending: true }; };
+  const ctx = {
+    Sheets: { Spreadsheets: {
+      get: (id, o) => sync(call('?fields=' + o.fields)),
+      batchUpdate: (req, id) => sync(call(':batchUpdate', { method: 'POST', body: JSON.stringify(req) })),
+      Values: {
+        batchGet: (id, o) => { const q = new URLSearchParams({ valueRenderOption: o.valueRenderOption }); o.ranges.forEach((r) => q.append('ranges', r)); return sync(call('/values:batchGet?' + q)); },
+        append: (vr, id, range, o) => sync(call('/values/' + encodeURIComponent(range) + ':append?valueInputOption=' + o.valueInputOption + '&insertDataOption=' + o.insertDataOption, { method: 'POST', body: JSON.stringify(vr) })),
+        batchUpdate: (req, id) => sync(call('/values:batchUpdate', { method: 'POST', body: JSON.stringify(req) })),
+      },
+    } },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getId: () => 'SHEET123' }) },
+    Utilities: { DigestAlgorithm: { SHA_256: 'sha256' }, computeDigest: (alg, s) => Array.from(crypto.createHash('sha256').update(s).digest()), getUuid: () => crypto.randomUUID() },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t) => ({ text: t, setMimeType() { return this; } }) },
+    Logger: { log: () => {} },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(repo, 'apps-script/Code.gs'), 'utf8'), ctx);
+  global.bridgeCalls = 0;
+  global.fetch = async (url, opts = {}) => {
+    assert.strictEqual(url, process.env.GOOGLE_SCRIPT_URL);
+    assert.strictEqual(opts.method, 'POST');
+    global.bridgeCalls++;
+    pending = null;
+    let out = ctx.doPost({ postData: { contents: opts.body } });
+    let parsed = JSON.parse(out.text);
+    if (pending) {
+      // replay with the awaited result standing in for the synchronous service
+      const result = await pending;
+      parsed = { status: 200, body: result };
+    }
+    return { ok: true, status: 200, text: async () => JSON.stringify(parsed) };
+  };
+  global.bridgeCtx = ctx;
+} else {
+  global.fetch = restFetch;
+}
 
 // ---- seed data ----
 const old = '2026-12-01T10:00:00.000Z';
@@ -196,6 +253,20 @@ const db = require(path.join(repo, 'lib/airtable'));
   const t = await call('GET', 'tblmmZ3d2aXGxz9Xw', {});
   assert(t.status === 200 && t.body.records.length === 0);
   console.log('capture endpoint: saves findings and pings, refuses everything else');
-  console.log('Google sign-ins:', calls.token, '(token reused)');
+  if (process.env.BRIDGE) {
+    const post = (o) => JSON.parse(global.bridgeCtx.doPost({ postData: { contents: JSON.stringify(o) } }).text);
+    const good = process.env.GOOGLE_SCRIPT_SECRET;
+    assert.strictEqual(post({ secret: 'nope', method: 'GET', path: '?fields=sheets.properties.title' }).status, 401);
+    assert.strictEqual(post({ method: 'GET', path: '?fields=sheets.properties.title' }).status, 401);
+    assert.strictEqual(post({ secret: good, method: 'GET', path: '' }).status, 400);
+    assert.strictEqual(post({ secret: good, method: 'POST', path: '/values:clear', body: {} }).status, 400);
+    assert.strictEqual(post({ secret: good, method: 'POST', path: ':batchUpdate', body: { requests: [{ deleteSheet: { sheetId: 0 } }] } }).status, 400);
+    assert.strictEqual(post({ secret: good, method: 'POST', path: ':batchUpdate', body: { requests: [{ addSheet: { properties: { title: 'x' } }, deleteSheet: {} }] } }).status, 400);
+    assert.strictEqual(post({ secret: good, method: 'GET', path: '/../other/values:batchGet?ranges=A' }).status, 400);
+    assert.strictEqual(global.bridgeCtx.doPost({ postData: { contents: 'not json' } }).text.includes('400'), true);
+    console.log('bridge: refuses a wrong secret and every other kind of request;', global.bridgeCalls, 'bridge calls in this run');
+  } else {
+    console.log('Google sign-ins:', calls.token, '(token reused)');
+  }
   console.log('ALL PASSED');
 })().catch((e) => { console.error('FAILED', e); process.exit(1); });
