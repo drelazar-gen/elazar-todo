@@ -93,7 +93,7 @@ Schedule: 8 AM, 12 PM, 4 PM and 8 PM Florida time. Connectors: Google Sheets, Go
 >      - Receipts and confirmations: payment receipts, "payment posted", order and booking confirmations, refunds issued.
 >      - "Your statement is ready", "invoice available" or "bill ready to view" notices (unless the next rule applies).
 >      - Shipping, delivery and tracking updates, "out for delivery", "delivered".
->      - Sign-in, new-device, password-reset, one-time-code and "verify it was you" alerts, new API keys, new trusted devices.
+>      - Sign-in, new-device, password-reset, one-time-code and "verify it was you" alerts, new API keys, new trusted devices. (The capture address already drops one-time codes and his own "You: ..." messages before they are saved; if one still gets through, never copy the code into an item.)
 >      - Marketing, promos, newsletters, surveys, reports, digests, analytics.
 >      - Group chats and broadcasts where nobody asks Elazar by name: announcements, notices (water shutoff, school calendar), polls, other members' requests to the whole group.
 >      - Small talk with no ask ("hey", "thanks", "lol", emoji-only), read receipts, reactions, forwarded jokes, memes or articles, voice notes with no visible ask, and Elazar's own outgoing messages.

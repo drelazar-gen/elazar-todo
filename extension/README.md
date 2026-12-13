@@ -3,9 +3,9 @@
 This folder holds only the files that changed for the Google Sheets move:
 `manifest.json`, `background.js`, `options.html` and `options.js`.
 
-The two content scripts, `content_whatsapp.js` and `content_gmessages.js`,
-were never added to this repository. They live only in the extension folder
-on Elazar's computer. So this folder can't be loaded in Chrome on its own.
+`content_whatsapp.js` is here too. `content_gmessages.js` is not in this
+repository yet; it lives only in the extension folder on Elazar's computer,
+so this folder can't be loaded in Chrome on its own until it's added.
 
 To update the extension:
 
@@ -15,5 +15,12 @@ To update the extension:
    **Load unpacked** and pick that folder.
 4. Open the extension's options and paste the capture key.
 
-If the two content scripts are ever added here, this folder can be loaded
+Once `content_gmessages.js` is added here, this folder can be loaded
 directly and step 1 isn't needed.
+
+## What never gets saved
+
+The capture address (`api/capture`) drops one-time sign-in and verification
+codes and Elazar's own outgoing messages ("You: ...") before anything is
+written to the sheet. The WhatsApp script marks a chat whose last message has
+delivery ticks as "You: ..." so it's dropped the same way.
