@@ -1,5 +1,5 @@
 const { isAuthenticated } = require('../lib/auth');
-const { listItems, createItem, updateItem, deleteItem, getStatus, nudgeDelegatedItem } = require('../lib/airtable');
+const { createItem, updateItem, deleteItem, nudgeDelegatedItem, loadAll, loadChangesSince, isValidSince } = require('../lib/airtable');
 
 module.exports = async (req, res) => {
   if (!isAuthenticated(req)) {
@@ -9,8 +9,11 @@ module.exports = async (req, res) => {
 
   try {
     if (req.method === 'GET') {
-      const [items, status] = await Promise.all([listItems(), getStatus()]);
-      res.status(200).json({ ok: true, items, status });
+      // ?since=<ISO time> returns only records changed after that time
+      // (the page's background refresh); no since = full list.
+      const since = req.query && req.query.since;
+      const data = isValidSince(since) ? await loadChangesSince(since) : await loadAll();
+      res.status(200).json({ ok: true, ...data });
       return;
     }
 
