@@ -19,6 +19,14 @@ const SYNC_GRACE_MINUTES = 5;
 // is the primary signal now. Allow for one missed cycle plus slack.
 const EXTENSION_PING_STALE_MINUTES = 12;
 const BACKGROUND_REFRESH_MS = 45000;
+// Background refreshes ask the server only for what changed since the last
+// one. A full reload still runs this often, so items deleted elsewhere drop off.
+const FULL_RELOAD_MS = 15 * 60000;
+// Overlap each "changed since" window a little so nothing slips between two
+// refreshes; repeats are harmless because items merge by record id.
+const SINCE_OVERLAP_MS = 10000;
+let lastServerTime = null;
+let lastFullLoad = 0;
 
 let state = {
   items: [],
@@ -1830,6 +1838,26 @@ async function loadItems() {
   const data = await api('/api/items');
   state.items = data.items;
   state.status = data.status || {};
+  lastServerTime = data.serverTime || null;
+  lastFullLoad = Date.now();
+  afterSync();
+}
+
+// Fetches only items changed since the last sync and merges them in.
+async function loadChanges() {
+  const since = new Date(Date.parse(lastServerTime) - SINCE_OVERLAP_MS).toISOString();
+  const data = await api('/api/items?since=' + encodeURIComponent(since));
+  (data.items || []).forEach((changed) => {
+    const idx = state.items.findIndex((it) => it.recordId === changed.recordId);
+    if (idx === -1) state.items.push(changed);
+    else state.items[idx] = changed;
+  });
+  state.status = { ...state.status, ...(data.status || {}) };
+  if (data.serverTime) lastServerTime = data.serverTime;
+  afterSync();
+}
+
+function afterSync() {
   lastSuccessfulSync = new Date();
 
   $('#updated-label').textContent =
@@ -1841,10 +1869,19 @@ async function loadItems() {
 }
 
 // Silent background poll so the "live sync" and channel pills reflect reality
-// without the user needing to refresh the page.
+// without the user needing to refresh the page. Skipped while the tab isn't
+// in view (it catches up the moment you come back), and asks only for what
+// changed, so an open page no longer uses up the Airtable monthly limit.
+let refreshInFlight = false;
 async function backgroundRefresh() {
+  if (document.hidden || refreshInFlight) return;
+  refreshInFlight = true;
   try {
-    await loadItems();
+    if (!lastServerTime || Date.now() - lastFullLoad >= FULL_RELOAD_MS) {
+      await loadItems();
+    } else {
+      await loadChanges();
+    }
   } catch (err) {
     setSyncPill(
       false,
@@ -1852,8 +1889,16 @@ async function backgroundRefresh() {
         ? `Sync issue — last connected ${formatPillTime(lastSuccessfulSync, !sameDay(lastSuccessfulSync, new Date()))}`
         : 'Sync issue — could not connect'
     );
+  } finally {
+    refreshInFlight = false;
   }
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && lastSuccessfulSync && Date.now() - lastSuccessfulSync.getTime() >= BACKGROUND_REFRESH_MS) {
+    backgroundRefresh();
+  }
+});
 
 /* ---------------- Calendar (completion heatmap) ---------------- */
 
