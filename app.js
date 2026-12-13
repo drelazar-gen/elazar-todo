@@ -2165,11 +2165,22 @@ $('#login-form').addEventListener('submit', async (e) => {
   $('#login-error').textContent = '';
   try {
     await api('/api/login', { method: 'POST', body: JSON.stringify({ password }) });
-    $('#password-input').value = '';
+  } catch (err) {
+    // Only a refused password is a wrong password; anything else (the server
+    // missing its settings, no connection) says what actually went wrong.
+    $('#login-error').textContent = err.message === 'Not logged in'
+      ? 'Wrong password. Try again.'
+      : `Couldn't log in: ${err.message}`;
+    return;
+  }
+  $('#password-input').value = '';
+  try {
     await loadItems();
     showApp();
   } catch (err) {
-    $('#login-error').textContent = 'Wrong password. Try again.';
+    // The password was right; it's the list that failed to load (for
+    // example, the storage service refusing requests).
+    $('#login-error').textContent = `Password accepted, but the list couldn't load: ${err.message}`;
   }
 });
 
