@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Elazar Assistant — Message Capture Settings</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; color: #1a1a1a; }
+  h1 { font-size: 18px; }
+  h2 { font-size: 15px; margin-top: 28px; }
+  label { display: block; font-weight: 600; margin-top: 14px; margin-bottom: 4px; font-size: 13px; }
+  input[type="text"], input[type="password"], textarea { width: 100%; box-sizing: border-box; padding: 8px; font-size: 13px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  .hint { font-size: 12px; color: #666; margin-top: 3px; }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  button { padding: 8px 16px; font-size: 13px; border-radius: 6px; border: 1px solid #ccc; background: #f5f5f5; cursor: pointer; }
+  button.primary { background: #2563eb; color: white; border-color: #2563eb; }
+  #status { font-size: 13px; margin-top: 10px; padding: 8px; border-radius: 6px; display: none; }
+  #status.ok { display: block; background: #dcfce7; color: #166534; }
+  #status.err { display: block; background: #fee2e2; color: #991b1b; }
+</style>
+</head>
+<body>
+  <h1>Elazar Assistant — Message Capture</h1>
+  <p class="hint">This extension reads WhatsApp Web / Google Messages on this device and saves new messages to your to-do app's "Heartbeat Findings" list. It doesn't decide what's a to-do item — that judgment call happens when your assistant reads and sorts these findings.</p>
+
+  <h2>To-do app connection</h2>
+  <label for="key">Capture key</label>
+  <input type="password" id="key" placeholder="the same value as CAPTURE_KEY in Vercel">
+  <p class="hint">Paste the CAPTURE_KEY value you set in the to-do app's Vercel settings. No Airtable token is needed any more.</p>
+
+  <div class="row">
+    <button id="testBtn">Test connection</button>
+    <span id="status"></span>
+  </div>
+
+  <h2>Chats to ignore (optional)</h2>
+  <label for="ignoreList">One per line — chat or contact name (or part of it)</label>
+  <textarea id="ignoreList" placeholder="Family Group Chat&#10;Aunt Ruth"></textarea>
+  <p class="hint">Messages from these chats are skipped entirely — UNLESS the message matches one of your exception keywords below (e.g. someone tags you or asks for a chiropractor), in which case it's captured anyway and flagged urgent. Chats you've muted directly in WhatsApp are treated the same way automatically — you don't need to list them here too.</p>
+
+  <h2>Exception keywords</h2>
+  <label for="keywords">One per line — always capture a message containing any of these, even from an ignored/muted chat</label>
+  <textarea id="keywords"></textarea>
+  <p class="hint">Defaults include your name and common "someone needs a chiropractor" phrasing. Add more any time — no code changes needed.</p>
+
+  <div class="row">
+    <button id="saveBtn" class="primary">Save settings</button>
+    <span id="saveStatus"></span>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Elazar Assistant — Message Capture",
+  "version": "1.2.0",
+  "description": "Watches WhatsApp Web and Google Messages for new messages and saves them to the to-do app for the personal assistant pipeline. Runs independently of any Claude session.",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "https://web.whatsapp.com/*",
+    "https://messages.google.com/*",
+    "https://elazar-todo.vercel.app/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["content_whatsapp.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://messages.google.com/*"],
+      "js": ["content_gmessages.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options.html",
+  "action": {
+    "default_title": "Elazar Assistant — Message Capture"
+  }
+}
