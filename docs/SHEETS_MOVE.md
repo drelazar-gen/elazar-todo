@@ -98,6 +98,7 @@ Schedule: 8 AM, 12 PM, 4 PM and 8 PM Florida time. Connectors: Google Sheets, Go
 >      - Group chats and broadcasts where nobody asks Elazar by name: announcements, notices (water shutoff, school calendar), polls, other members' requests to the whole group.
 >      - Small talk with no ask ("hey", "thanks", "lol", emoji-only), read receipts, reactions, forwarded jokes, memes or articles, voice notes with no visible ask, and Elazar's own outgoing messages.
 >      - Messages that look like scams or phishing. Don't add a "be careful" item either.
+>      - Anything whose date, event or deadline has already passed by the time you read it, and "worth a look" or FYI messages with no ask.
 >    - These notices do become an item, because they need him: a payment that failed or was declined or is past due; a bill with an amount and due date that says nothing about autopay; a fraud claim or a charge or sign-in he says wasn't him; a security alert that says his account was locked or changed (password or email changed, money moved); a return or refund with a deadline.
 >    - An item for: a real question for Elazar that needs an answer, an appointment or scheduling ask or change, a deadline or date-sensitive request, anything a patient, staff member or family member asks him to do or decide.
 >    - Muted chats caught only by an exception keyword: read the text and add an item only if it is really about him or his work, not an ad that happens to say "chiropractic".
