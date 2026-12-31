@@ -1,5 +1,14 @@
 {
   "crons": [
     { "path": "/api/cron/nudge-delegates", "schedule": "0 14 * * *" }
+  ],
+  "headers": [
+    {
+      "source": "/family/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    }
+  ],
+  "redirects": [
+    { "source": "/family", "destination": "/family/", "permanent": false }
   ]
 }

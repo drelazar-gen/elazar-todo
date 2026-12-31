@@ -4,5 +4,7 @@
   "private": true,
   "description": "Password-protected mobile-friendly to-do list backed by Airtable.",
   "scripts": {},
-  "dependencies": {}
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
 }
