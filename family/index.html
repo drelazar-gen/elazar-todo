@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family hub</title>
+<link rel="manifest" href="/family/manifest.webmanifest">
+<meta name="theme-color" content="#f5f7ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/family/icons/apple-touch-icon.png">
+<link rel="icon" href="/family/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/family/style.css?v=1">
+</head>
+</head>
+<body>
+<div class="wrap login" id="login" hidden>
+  <form id="loginForm">
+    <h1 style="font-size:32px">Our family hub</h1>
+    <p class="note">Enter the family password once. This phone stays signed in.</p>
+    <label for="pw">Family password</label>
+    <input id="pw" name="pw" type="password" autocomplete="current-password" required>
+    <div class="err" id="loginErr"></div>
+    <button type="submit">Open the hub</button>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+<header>
+  <h1>Our family hub</h1>
+  <div class="date" id="today"></div>
+  <div class="tiles" id="tiles"></div>
+</header>
+<nav><div class="scroll"><a href="#home">Home</a><a href="#kids">Kids</a><a href="#coming">Coming up</a><a href="#supplies">Supplies</a><a href="#shop">Shopping list</a><a href="#todos">To-dos</a></div></nav>
+<div id="status" class="msg" hidden></div>
+
+<section id="home" class="hero">
+  <div>
+    <div class="bubble" id="bubble">Checking supplies…</div>
+    <p class="note" id="heroNote"></p>
+    <div class="row2"><button id="heroRestock" class="small" hidden>Restocked it</button><button id="heroEdit" class="small ghost" hidden>Edit count</button></div>
+  </div>
+  <svg class="gauge" id="gauge" viewBox="0 0 240 150" role="img" aria-label="Supply gauge"></svg>
+</section>
+
+<section id="kids">
+  <h2>Kids this month</h2>
+  <div class="kids" id="kidList"><div class="empty">Loading…</div></div>
+  <div class="row2" style="margin-top:12px"><button id="addHi">Add a highlight</button><button id="addKid" class="ghost">Add a child</button></div>
+</section>
+
+<section id="coming">
+  <h2>Coming up</h2>
+  <div class="two">
+    <div><div class="panel" id="trips"><div class="empty">Loading trips…</div></div><div class="row2" style="margin-top:10px"><button id="addTrip" class="ghost small">Add a trip</button></div></div>
+    <div class="panel" id="week"><div class="empty">Loading the Family calendar…</div></div>
+  </div>
+</section>
+
+<section id="supplies">
+  <h2>Supplies</h2>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="supList"><div class="empty">Loading…</div></div>
+  <div class="row2" style="margin-top:12px"><button id="addSup" class="ghost">Add an item</button></div>
+  <div class="scan">
+    <h3>Bought something in a store?</h3>
+    <p class="note" style="margin-top:4px">Snap the receipt. Claude reads it, matches what it can to your supplies, and you confirm before anything is added to the purchase log.</p>
+    <input type="file" id="rcpt" accept="image/*" hidden>
+    <button id="scanBtn">Scan a receipt</button>
+    <div id="scanOut"></div>
+  </div>
+</section>
+
+<section id="shop">
+  <h2>Shopping list</h2>
+  <div class="panel" id="shopList"><div class="empty">Loading…</div></div>
+  <div class="row2" style="margin-top:10px"><button id="copy" class="ghost small">Copy list</button><span class="note" id="copied"></span></div>
+  <p class="note">A list only. You or Esther place the order.</p>
+</section>
+
+<section id="todos">
+  <h2>Family to-dos</h2>
+  <div class="panel" id="todoList"><div class="empty">Loading…</div></div>
+  <p class="note" id="fresh"></p>
+</section>
+<div class="install" id="install" hidden></div>
+<div class="foot"><span class="note" id="ver"></span><button class="ghost small" id="signOut">Sign out</button></div>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script src="/family/app.js?v=1"></script>
+</body>
+</html>
