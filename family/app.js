@@ -26,13 +26,13 @@ async function api(path, body) {
   if (!res.ok || j.ok === false) throw new Error(j.error || 'Something went wrong. Try again.');
   return j;
 }
-const write = (op, data) => api('/api/family/write', { op, ...data });
+const write = (op, data) => api('/api/family?a=write', { op, ...data });
 const append = (tab, rows) => write('append', { tab, rows });
 const setCells = (tab, row, cells, expect) => write('set', { tab, row, cells, expect });
 const logBuy = (rows) => append('Purchases', rows);
 
 async function refresh() {
-  const d = await api('/api/family/data');
+  const d = await api('/api/family?a=data');
   const t = d.tabs || {};
   sup = table(t.Supplies).filter((s) => s.Item && s.Tracking !== 'Off');
   buys = table(t.Purchases).filter((b) => b.Item);
@@ -47,7 +47,7 @@ async function refresh() {
   $('fresh').textContent = 'Updated ' + new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 async function loadPhotos() {
-  try { photos = (await api('/api/family/data?part=photos')).photos || {}; renderKids(); } catch (e) { /* photos are optional */ }
+  try { photos = (await api('/api/family?a=data&part=photos')).photos || {}; renderKids(); } catch (e) { /* photos are optional */ }
 }
 function renderAll() { renderSup(); renderHero(); renderShop(); renderKids(); renderTrips(); renderWeek(); renderTodos(); renderTiles(); $('scanBtn').hidden = !canScan; }
 
@@ -203,7 +203,7 @@ $('rcpt').onchange = async (e) => {
   let out;
   try {
     const data = await shrink(file, 2000);
-    out = (await api('/api/family/scan', { mime: 'image/jpeg', data, supplies: sup.map((s) => ({ row: s.row, item: s.Item, brand: s['Brand and size'] })) })).result;
+    out = (await api('/api/family?a=scan', { mime: 'image/jpeg', data, supplies: sup.map((s) => ({ row: s.row, item: s.Item, brand: s['Brand and size'] })) })).result;
   } catch (err) { if (!(err instanceof NotSignedIn)) outEl.innerHTML = `<p class="note">${esc(err.message || 'Couldn’t read that receipt.')}</p>`; return; }
   const m = (out?.matches || []).filter((x) => sup.some((s) => s.row === +x.row));
   if (!m.length) { outEl.innerHTML = `<p class="note">No tracked supplies found on this receipt${out?.other?.length ? '. Other items: ' + esc(out.other.slice(0, 8).join(', ')) : ''}.</p>`; return; }
@@ -332,14 +332,14 @@ $('loginForm').onsubmit = async (e) => {
   e.preventDefault(); $('loginErr').textContent = '';
   const b = e.submitter || $('loginForm').querySelector('button'); b.disabled = true;
   try {
-    const res = await fetch('/api/family/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
+    const res = await fetch('/api/family?a=login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(j.error || 'That didn’t work. Try again.');
     $('pw').value = ''; start();
   } catch (err) { $('loginErr').textContent = err.message; }
   b.disabled = false;
 };
-$('signOut').onclick = async () => { await fetch('/api/family/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {}); showLogin(); };
+$('signOut').onclick = async () => { await fetch('/api/family?a=logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {}); showLogin(); };
 
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; renderInstall(); });
